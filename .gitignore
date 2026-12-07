@@ -1,0 +1,10 @@
+.venv/
+.env
+*.session
+*.session-journal
+__pycache__/
+*.pyc
+reports/
+phone_numbers.*
+*.xlsx
+
