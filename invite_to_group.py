@@ -37,6 +37,7 @@ from telethon.tl.functions.contacts import (
 from telethon.tl.functions.messages import AddChatUserRequest
 from telethon.tl.types import Channel, Chat, InputPhoneContact, InputUser, User
 
+from pdf_report import PdfReportRow, generate_invite_pdf
 from phone_loader import ParsedPhoneEntry, load_phone_numbers, parse_selection_input
 
 
@@ -514,12 +515,13 @@ async def _invite_selected_users(
             await asyncio.sleep(INVITE_DELAY_SECONDS)
 
 
-def _write_reports(records: list[CandidateRecord], group_name: str) -> tuple[Path, Path]:
-    """Write detailed CSV and human-readable TXT reports and return their paths."""
+def _write_reports(records: list[CandidateRecord], group_name: str) -> tuple[Path, Path, Path]:
+    """Write detailed CSV, TXT, and PDF reports and return their paths."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     csv_path = REPORTS_DIR / f"invite_report_{stamp}.csv"
     txt_path = REPORTS_DIR / f"invite_report_{stamp}.txt"
+    pdf_path = REPORTS_DIR / f"invite_report_{stamp}.pdf"
 
     with csv_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle)
@@ -582,7 +584,21 @@ def _write_reports(records: list[CandidateRecord], group_name: str) -> tuple[Pat
         lines.append("  (none)")
 
     txt_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return csv_path, txt_path
+
+    pdf_rows = [
+        PdfReportRow(
+            employee_name=r.full_name or r.raw_input,
+            department="",
+            phone_number=r.normalized_phone or r.raw_input,
+            username=r.username,
+            category=r.category,
+            status=r.status,
+            reason=r.reason,
+        )
+        for r in records
+    ]
+    generate_invite_pdf(pdf_rows, pdf_path, group_name=group_name)
+    return csv_path, txt_path, pdf_path
 
 
 async def main() -> None:
@@ -658,7 +674,7 @@ async def main() -> None:
         await client.disconnect()
 
     if records:
-        csv_path, txt_path = _write_reports(records, group_name)
+        csv_path, txt_path, pdf_path = _write_reports(records, group_name)
         invited_count = sum(1 for r in records if r.status == "Invited")
         failed_count = sum(1 for r in records if r.status.startswith("Failed"))
         print("\n=== Final Report ===")
@@ -666,6 +682,7 @@ async def main() -> None:
         print(f"Failed               : {failed_count}")
         print(f"CSV report saved to  : {csv_path}")
         print(f"Text report saved to : {txt_path}")
+        print(f"PDF report saved to  : {pdf_path}")
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@ An interactive Python CLI tool built with [Telethon](https://docs.telethon.dev/)
 - **Interactive user selection**: Displays eligible users and lets you choose `all`, specific numbers/ranges (e.g. `1,3,5-10`), or `none`.
 - **Group support & error handling**: Supports both Supergroups (`InviteToChannelRequest`) and Basic Groups (`AddChatUserRequest`), and handles `UserPrivacyRestrictedError`, `UserNotMutualContactError`, `UserChannelsTooMuchError`, `UserAlreadyParticipantError`, `FloodWaitError`, and `PeerFloodError`.
 - **No automated messaging**: Never sends messages to anyone.
-- **Detailed reports**: Saves timestamped `.csv` and `.txt` summaries inside `reports/`.
+- **Detailed reports**: Saves timestamped `.csv`, `.txt`, and `.pdf` summaries inside `reports/`.
 
 ## Telegram API Limitations to Know
 
@@ -68,7 +68,7 @@ You will be prompted to:
 4. Choose the target group from your account's groups.
 5. Review the eligible users and select which ones to invite (`all`, `1,3,5-8`, or `none`).
 
-After completion, check the `reports/` directory for the generated CSV and TXT reports.
+After completion, check the `reports/` directory for the generated CSV, TXT, and PDF reports.
 
 ## Running Tests
 

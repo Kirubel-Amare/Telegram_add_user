@@ -89,9 +89,11 @@ class TestPhoneLoader(unittest.TestCase):
             orig_dir = invite_to_group.REPORTS_DIR
             try:
                 invite_to_group.REPORTS_DIR = Path(tmp)
-                csv_path, txt_path = _write_reports(records, "Test Group")
+                csv_path, txt_path, pdf_path = _write_reports(records, "Test Group")
                 self.assertTrue(csv_path.is_file())
                 self.assertTrue(txt_path.is_file())
+                self.assertTrue(pdf_path.is_file())
+                self.assertTrue(pdf_path.read_bytes().startswith(b"%PDF-"))
                 self.assertIn("Successfully invited    : 1", txt_path.read_text(encoding="utf-8"))
             finally:
                 invite_to_group.REPORTS_DIR = orig_dir
